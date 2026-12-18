@@ -1,3 +1,4 @@
+
 name: Build M2 Solution APK
 
 on:
@@ -8,6 +9,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,9 +26,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Copy web files to Android assets
         run: |
           if [ -d "project/web" ] && [ -d "project/android/app/src/main" ]; then
@@ -37,7 +38,9 @@ jobs:
 
       - name: Build APK
         working-directory: project/android
-        run: gradle assembleDebug --stacktrace
+        run: |
+          echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
+          gradle assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
