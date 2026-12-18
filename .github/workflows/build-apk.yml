@@ -22,6 +22,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Copy web files to Android assets
+        run: |
+          if [ -d "project/web" ] && [ -d "project/android/app/src/main" ]; then
+            mkdir -p project/android/app/src/main/assets
+            cp -r project/web/* project/android/app/src/main/assets/
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -34,3 +44,4 @@ jobs:
         with:
           name: m2solution-apk
           path: project/android/**/build/outputs/apk/**/*.apk
+
